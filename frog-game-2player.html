@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frog Eats Flies - Christmas Edition (2-Player)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        #gameArea {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .playerSection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .scoreBar {
+            display: flex;
+            justify-content: space-between;
+            width: 600px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .gameContainer {
+            position: relative;
+        }
+        canvas {
+            border: 4px solid #333;
+            background: #90EE90;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .lives {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 30px;
+        }
+        .level {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        .levelBanner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px 60px;
+            border-radius: 15px;
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        #instructions {
+            color: white;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            z-index: 100;
+        }
+        .gameOver h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .gameOver button {
+            font-size: 24px;
+            padding: 10px 30px;
+            margin-top: 20px;
+            cursor: pointer;
+            background: #2ecc71;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+        #usernameModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        #usernameModal .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+        }
+        #usernameModal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        #usernameModal input {
+            font-size: 18px;
+            padding: 10px;
+            width: 300px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        #usernameModal button {
+            font-size: 20px;
+            padding: 10px 30px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        #usernameModal .secondary {
+            background: #3498db;
+        }
+        .mode-selector {
+            margin: 20px 0;
+        }
+        .mode-selector button {
+            font-size: 18px;
+            padding: 15px 30px;
+            margin: 5px;
+        }
+        .mode-selector button.selected {
+            background: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+        #winnerModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        #winnerModal .modal-content {
+            background: white;
+            padding: 60px;
+            border-radius: 20px;
+            text-align: center;
+            animation: celebrate 0.5s ease-out;
+        }
+        #winnerModal h1 {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+        #winnerModal .winner-name {
+            font-size: 48px;
+            color: #2ecc71;
+            margin: 20px 0;
+        }
+        #winnerModal .loser-name {
+            font-size: 32px;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        #winnerModal button {
+            font-size: 24px;
+            padding: 15px 40px;
+            margin: 20px 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+        #winnerModal .play-again {
+            background: #2ecc71;
+        }
+        #winnerModal .main-menu {
+            background: #3498db;
+        }
+        #scoreboard {
+            margin-top: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 1240px;
+        }
+        #scoreboard h3 {
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        .score-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        @keyframes celebrate {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .player1-win {
+            border: 5px solid #FFD700 !important;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8) !important;
+        }
+        .player2-win {
+            border: 5px solid #FFD700 !important;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8) !important;
+        }
+        .defeated {
+            border: 5px solid #e74c3c !important;
+            box-shadow: 0 0 30px rgba(231, 76, 60, 0.5) !important;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="usernameModal">
+        <div class="modal-content">
+            <h2>Welcome to Frog Christmas!</h2>
+            <div class="mode-selector">
+                <button id="mode1Player" class="selected">1 Player</button>
+                <button id="mode2Player">2 Player</button>
+            </div>
+            <div id="player1Input">
+                <p>Enter your username:</p>
+                <input type="text" id="username1" maxlength="20" placeholder="Player 1">
+            </div>
+            <div id="player2Input" style="display: none;">
+                <p>Enter Player 2 username:</p>
+                <input type="text" id="username2" maxlength="20" placeholder="Player 2">
+            </div>
+            <br>
+            <button id="startButton">Start Game</button>
+        </div>
+    </div>
+
+    <div id="winnerModal">
+        <div class="modal-content">
+            <h1>🎉🏆 WINNER! 🏆🎉</h1>
+            <div class="winner-name" id="winnerName"></div>
+            <p style="font-size: 24px; color: #666;">defeated</p>
+            <div class="loser-name" id="loserName"></div>
+            <div>
+                <button class="play-again" onclick="location.reload()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameArea"></div>
+
+    <div id="instructions">
+        Use Arrow Keys or WASD to move the frog<br>
+        Flies: +10pts | Butterflies: +20pts | Wasps: -20pts & -1 life!<br>
+        <span id="player2Controls" style="display: none;">Player 1 (Left): WASD | Player 2 (Right): Arrow Keys</span>
+    </div>
+
+    <div id="scoreboard">
+        <h3>Top 10 Players</h3>
+        <div id="scoreList"></div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="last-christmas.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let gameMode = 1; // 1 or 2 players
+        let games = [];
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const bgMusic = document.getElementById('bgMusic');
+
+        // Mode selection
+        document.getElementById('mode1Player').addEventListener('click', function() {
+            gameMode = 1;
+            document.getElementById('mode1Player').classList.add('selected');
+            document.getElementById('mode2Player').classList.remove('selected');
+            document.getElementById('player2Input').style.display = 'none';
+            document.getElementById('player2Controls').style.display = 'none';
+        });
+
+        document.getElementById('mode2Player').addEventListener('click', function() {
+            gameMode = 2;
+            document.getElementById('mode2Player').classList.add('selected');
+            document.getElementById('mode1Player').classList.remove('selected');
+            document.getElementById('player2Input').style.display = 'block';
+            document.getElementById('player2Controls').style.display = 'inline';
+        });
+
+        document.getElementById('startButton').addEventListener('click', () => {
+            const player1Name = document.getElementById('username1').value.trim();
+            const player2Name = gameMode === 2 ? document.getElementById('username2').value.trim() : '';
+
+            if (!player1Name || (gameMode === 2 && !player2Name)) {
+                alert('Please enter all player names!');
+                return;
+            }
+
+            document.getElementById('usernameModal').style.display = 'none';
+
+            // Start music with user interaction
+            bgMusic.currentTime = 0;
+            bgMusic.playbackRate = 1.0;
+            bgMusic.play().then(() => {
+                console.log('Music started successfully');
+            }).catch(e => {
+                console.log('Music autoplay blocked:', e);
+                alert('Click anywhere on the page to start the music!');
+            });
+
+            initGame(player1Name, player2Name);
+        });
+
+        function initGame(player1Name, player2Name) {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+
+            // Create game instances
+            if (gameMode === 1) {
+                games = [createGameInstance(player1Name, 0, ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'A', 'd', 'D', 'w', 'W', 's', 'S'])];
+            } else {
+                games = [
+                    createGameInstance(player1Name, 0, ['a', 'A', 'd', 'D', 'w', 'W', 's', 'S']),
+                    createGameInstance(player2Name, 1, ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown'])
+                ];
+            }
+
+            // Append to game area
+            games.forEach(game => {
+                gameArea.appendChild(game.section);
+            });
+
+            // Start games
+            games.forEach(game => startGameLoop(game));
+
+            loadScoreboard();
+        }
+
+        function createGameInstance(playerName, playerIndex, controlKeys) {
+            // Create DOM elements
+            const section = document.createElement('div');
+            section.className = 'playerSection';
+
+            const scoreBar = document.createElement('div');
+            scoreBar.className = 'scoreBar';
+            scoreBar.innerHTML = `
+                <div>Player: <span class="playerName">${playerName}</span></div>
+                <div>Score: <span class="score">0</span></div>
+            `;
+
+            const container = document.createElement('div');
+            container.className = 'gameContainer';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 450;
+
+            const lives = document.createElement('div');
+            lives.className = 'lives';
+            lives.textContent = '❤️❤️❤️';
+
+            const level = document.createElement('div');
+            level.className = 'level';
+            level.textContent = 'Level: 1';
+
+            const levelBanner = document.createElement('div');
+            levelBanner.className = 'levelBanner';
+
+            const gameOver = document.createElement('div');
+            gameOver.className = 'gameOver';
+            gameOver.innerHTML = `
+                <h2>Game Over!</h2>
+                <p class="finalScore"></p>
+                <p class="finalLevel"></p>
+            `;
+
+            container.appendChild(canvas);
+            container.appendChild(lives);
+            container.appendChild(level);
+            container.appendChild(levelBanner);
+            container.appendChild(gameOver);
+            section.appendChild(scoreBar);
+            section.appendChild(container);
+
+            const ctx = canvas.getContext('2d');
+
+            // Game state
+            return {
+                section,
+                canvas,
+                ctx,
+                playerName,
+                playerIndex,
+                controlKeys,
+                score: 0,
+                lives: 3,
+                level: 1,
+                levelScore: 0,
+                gameRunning: true,
+                invincible: false,
+                musicPlaybackRate: 1.0,
+                combo: 0,
+                comboTimer: 0,
+                particles: [],
+                frog: {
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    size: 30,
+                    maxSpeed: 8,
+                    acceleration: 1.5,
+                    friction: 0.88,
+                    vx: 0,
+                    vy: 0,
+                    dx: 0,
+                    dy: 0,
+                    tongueActive: false,
+                    tongueTarget: null,
+                    tongueExtension: 0,
+                    hurt: false,
+                    hurtTimer: 0
+                },
+                flies: [],
+                wasps: [],
+                butterflies: [],
+                keys: {},
+                elements: {
+                    scoreBar,
+                    score: scoreBar.querySelector('.score'),
+                    lives,
+                    level,
+                    levelBanner,
+                    gameOver,
+                    finalScore: gameOver.querySelector('.finalScore'),
+                    finalLevel: gameOver.querySelector('.finalLevel')
+                }
+            };
+        }
+
+        function startGameLoop(game) {
+            // Initialize insects
+            for (let i = 0; i < 6; i++) game.flies.push(createFly(game));
+
+            // Initialize wasps based on level
+            const waspCount = game.level < 5 ? 1 : (game.level < 10 ? 2 : 3);
+            for (let i = 0; i < waspCount; i++) game.wasps.push(createWasp(game));
+
+            for (let i = 0; i < 2; i++) game.butterflies.push(createButterfly(game));
+
+            // Invincibility for 3 seconds
+            game.invincible = true;
+            setTimeout(() => { game.invincible = false; }, 3000);
+
+            // Game loop
+            function loop() {
+                if (!game.gameRunning) return;
+
+                game.ctx.clearRect(0, 0, game.canvas.width, game.canvas.height);
+
+                updateFrog(game);
+                updateFlies(game);
+                updateWasps(game);
+                updateButterflies(game);
+                updateParticles(game);
+                updateCombo(game);
+                checkCollisions(game);
+
+                game.flies.forEach(fly => drawFly(game, fly));
+                game.wasps.forEach(wasp => drawWasp(game, wasp));
+                game.butterflies.forEach(butterfly => drawButterfly(game, butterfly));
+                drawParticles(game);
+                drawTongue(game);
+                drawFrog(game);
+                drawCombo(game);
+
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        // Keyboard handling
+        function handleKeyDown(e) {
+            games.forEach(game => {
+                if (game.controlKeys.includes(e.key)) {
+                    e.preventDefault(); // Prevent arrow keys from scrolling
+                    game.keys[e.key] = true;
+                }
+            });
+        }
+
+        function handleKeyUp(e) {
+            games.forEach(game => {
+                if (game.controlKeys.includes(e.key)) {
+                    e.preventDefault(); // Prevent arrow keys from scrolling
+                    game.keys[e.key] = false;
+                }
+            });
+        }
+
+        // Initialize event listeners
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+
+        // Game functions (similar to original but adapted for game instance)
+        function createFly(game) {
+            return {
+                x: Math.random() * (game.canvas.width - 40) + 20,
+                y: Math.random() * (game.canvas.height - 40) + 20,
+                dx: (Math.random() - 0.5) * 2,
+                dy: (Math.random() - 0.5) * 2
+            };
+        }
+
+        function createWasp(game) {
+            const baseSpeed = 2.5 * Math.pow(1.02, game.level - 1);
+            return {
+                x: Math.random() * (game.canvas.width - 40) + 20,
+                y: Math.random() * (game.canvas.height - 40) + 20,
+                dx: (Math.random() - 0.5) * baseSpeed,
+                dy: (Math.random() - 0.5) * baseSpeed
+            };
+        }
+
+        function createButterfly(game) {
+            const blueColors = ['rgba(100, 150, 255, 0.8)', 'rgba(70, 130, 255, 0.8)', 'rgba(50, 100, 255, 0.9)', 'rgba(120, 170, 255, 0.8)'];
+            const angle = Math.random() * Math.PI * 2;
+            return {
+                x: Math.random() * (game.canvas.width - 40) + 20,
+                y: Math.random() * (game.canvas.height - 40) + 20,
+                dx: Math.cos(angle) * 4,
+                dy: Math.sin(angle) * 4,
+                color: blueColors[Math.floor(Math.random() * blueColors.length)],
+                phase: Math.random() * Math.PI * 2,
+                directionTimer: 0
+            };
+        }
+
+        function updateFrog(game) {
+            const frog = game.frog;
+            frog.dx = 0;
+            frog.dy = 0;
+
+            const keys = game.keys;
+            const controls = game.controlKeys;
+
+            // WASD or Arrow keys
+            if (keys[controls[0]] || keys[controls[1]]) frog.dx = -1; // Left
+            if (keys[controls[2]] || keys[controls[3]]) frog.dx = 1;  // Right
+            if (keys[controls[4]] || keys[controls[5]]) frog.dy = -1; // Up
+            if (keys[controls[6]] || keys[controls[7]]) frog.dy = 1;  // Down
+
+            frog.vx += frog.dx * frog.acceleration;
+            frog.vy += frog.dy * frog.acceleration;
+
+            if (frog.dx === 0) frog.vx *= frog.friction;
+            if (frog.dy === 0) frog.vy *= frog.friction;
+
+            const speed = Math.sqrt(frog.vx * frog.vx + frog.vy * frog.vy);
+            if (speed > frog.maxSpeed) {
+                frog.vx = (frog.vx / speed) * frog.maxSpeed;
+                frog.vy = (frog.vy / speed) * frog.maxSpeed;
+            }
+
+            frog.x += frog.vx;
+            frog.y += frog.vy;
+
+            frog.x = Math.max(frog.size + 10, Math.min(game.canvas.width - frog.size - 10, frog.x));
+            frog.y = Math.max(frog.size + 10, Math.min(game.canvas.height - frog.size - 10, frog.y));
+
+            if (frog.x <= frog.size + 10 || frog.x >= game.canvas.width - frog.size - 10) frog.vx = 0;
+            if (frog.y <= frog.size + 10 || frog.y >= game.canvas.height - frog.size - 10) frog.vy = 0;
+
+            if (frog.tongueActive) {
+                frog.tongueExtension += 20;
+                if (frog.tongueExtension >= 100) {
+                    frog.tongueActive = false;
+                    frog.tongueExtension = 0;
+                }
+            }
+
+            if (frog.hurt) {
+                frog.hurtTimer--;
+                if (frog.hurtTimer <= 0) frog.hurt = false;
+            }
+        }
+
+        function updateFlies(game) {
+            game.flies.forEach(fly => {
+                fly.x += fly.dx;
+                fly.y += fly.dy;
+                if (fly.x <= 15 || fly.x >= game.canvas.width - 15) fly.dx *= -1;
+                if (fly.y <= 15 || fly.y >= game.canvas.height - 15) fly.dy *= -1;
+            });
+        }
+
+        function updateWasps(game) {
+            game.wasps.forEach(wasp => {
+                wasp.x += wasp.dx;
+                wasp.y += wasp.dy;
+
+                const speed = Math.sqrt(wasp.dx * wasp.dx + wasp.dy * wasp.dy);
+                const minSpeed = 2.5 * Math.pow(1.02, game.level - 1);
+                if (speed < minSpeed * 0.8) {
+                    const angle = Math.random() * Math.PI * 2;
+                    wasp.dx = Math.cos(angle) * minSpeed;
+                    wasp.dy = Math.sin(angle) * minSpeed;
+                }
+
+                if (wasp.x <= 18 || wasp.x >= game.canvas.width - 18) wasp.dx *= -1;
+                if (wasp.y <= 18 || wasp.y >= game.canvas.height - 18) wasp.dy *= -1;
+            });
+        }
+
+        function updateButterflies(game) {
+            game.butterflies.forEach(butterfly => {
+                butterfly.x += butterfly.dx;
+                butterfly.y += butterfly.dy;
+                butterfly.directionTimer++;
+
+                if (butterfly.directionTimer > 30 && Math.random() < 0.1) {
+                    const angle = Math.random() * Math.PI * 2;
+                    butterfly.dx = Math.cos(angle) * 4;
+                    butterfly.dy = Math.sin(angle) * 4;
+                    butterfly.directionTimer = 0;
+                }
+
+                if (butterfly.x <= 20 || butterfly.x >= game.canvas.width - 20) butterfly.dx *= -1;
+                if (butterfly.y <= 20 || butterfly.y >= game.canvas.height - 20) butterfly.dy *= -1;
+            });
+        }
+
+        function checkCollisions(game) {
+            const frog = game.frog;
+
+            // Flies
+            game.flies = game.flies.filter(fly => {
+                const dx = frog.x - fly.x;
+                const dy = frog.y - fly.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < frog.size + 15) {
+                    game.combo++;
+                    game.comboTimer = 120;
+                    const points = 10 + (game.combo > 1 ? Math.floor(10 * (game.combo - 1) * 0.5) : 0);
+                    game.score += points;
+                    game.levelScore += points;
+                    updateScore(game);
+                    createParticles(game, fly.x, fly.y, '#2c3e50', 8);
+                    frog.tongueActive = true;
+                    frog.tongueTarget = {x: fly.x, y: fly.y};
+                    frog.tongueExtension = 0;
+                    playEatSound();
+                    setTimeout(() => {
+                        if (game.flies.length < 6 && game.gameRunning) {
+                            game.flies.push(createFly(game));
+                        }
+                    }, 500);
+                    return false;
+                }
+                return true;
+            });
+
+            // Butterflies
+            game.butterflies = game.butterflies.filter(butterfly => {
+                const dx = frog.x - butterfly.x;
+                const dy = frog.y - butterfly.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < frog.size + 15) {
+                    game.combo++;
+                    game.comboTimer = 120;
+                    const points = 20 + (game.combo > 1 ? Math.floor(20 * (game.combo - 1) * 0.5) : 0);
+                    game.score += points;
+                    game.levelScore += points;
+                    updateScore(game);
+                    game.musicPlaybackRate += 0.0001;
+                    bgMusic.playbackRate = game.musicPlaybackRate;
+                    createParticles(game, butterfly.x, butterfly.y, butterfly.color, 12);
+                    frog.tongueActive = true;
+                    frog.tongueTarget = {x: butterfly.x, y: butterfly.y};
+                    frog.tongueExtension = 0;
+                    playButterflySound();
+                    setTimeout(() => {
+                        if (game.butterflies.length < 2 && game.gameRunning) {
+                            game.butterflies.push(createButterfly(game));
+                        }
+                    }, 1000);
+                    return false;
+                }
+                return true;
+            });
+
+            // Wasps
+            game.wasps = game.wasps.filter(wasp => {
+                const dx = frog.x - wasp.x;
+                const dy = frog.y - wasp.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < frog.size + 18 && !game.invincible) {
+                    game.score = Math.max(0, game.score - 20);
+                    game.lives--;
+                    game.combo = 0;
+                    game.comboTimer = 0;
+                    updateScore(game);
+                    updateLivesDisplay(game);
+                    createParticles(game, wasp.x, wasp.y, '#ff0000', 10);
+                    frog.hurt = true;
+                    frog.hurtTimer = 60;
+                    frog.tongueActive = true;
+                    frog.tongueTarget = {x: wasp.x, y: wasp.y};
+                    frog.tongueExtension = 0;
+                    playOuchSound();
+
+                    if (game.lives <= 0) {
+                        gameOver(game);
+                    } else {
+                        setTimeout(() => {
+                            const maxWasps = game.level < 5 ? 1 : (game.level < 10 ? 2 : 3);
+                            if (game.wasps.length < maxWasps && game.gameRunning) {
+                                game.wasps.push(createWasp(game));
+                            }
+                        }, 1000);
+                    }
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        function updateScore(game) {
+            game.elements.score.textContent = game.score;
+            if (game.levelScore >= 150 && game.level < 100) {
+                levelUp(game);
+            }
+        }
+
+        function levelUp(game) {
+            game.level++;
+            game.levelScore = 0;
+            game.elements.level.textContent = `Level: ${game.level}`;
+            game.elements.levelBanner.textContent = `LEVEL ${game.level}!`;
+            game.elements.levelBanner.style.display = 'block';
+            playLevelUpSound();
+
+            // Add more wasps at level 5 and level 10
+            if (game.level === 5 && game.wasps.length < 2) {
+                game.wasps.push(createWasp(game));
+            }
+            if (game.level === 10 && game.wasps.length < 3) {
+                game.wasps.push(createWasp(game));
+            }
+
+            game.wasps.forEach(wasp => {
+                const speed = Math.sqrt(wasp.dx * wasp.dx + wasp.dy * wasp.dy);
+                const newSpeed = speed * 1.02;
+                const angle = Math.atan2(wasp.dy, wasp.dx);
+                wasp.dx = Math.cos(angle) * newSpeed;
+                wasp.dy = Math.sin(angle) * newSpeed;
+            });
+
+            setTimeout(() => {
+                game.elements.levelBanner.style.display = 'none';
+            }, 800);
+        }
+
+        function updateLivesDisplay(game) {
+            game.elements.lives.textContent = '❤️'.repeat(Math.max(0, game.lives));
+        }
+
+        function gameOver(game) {
+            game.gameRunning = false;
+
+            if (gameMode === 2) {
+                // 2-player mode - declare winner
+                const otherGame = games.find(g => g !== game);
+                if (otherGame && otherGame.gameRunning) {
+                    declareWinner(otherGame, game);
+                }
+            } else {
+                // Single player mode
+                const isHighScore = checkHighScore(game.score);
+                if (isHighScore) celebrateHighScore(game);
+
+                game.elements.gameOver.style.display = 'block';
+                game.elements.finalScore.textContent = `Final Score: ${game.score}`;
+                game.elements.finalLevel.textContent = `Level Reached: ${game.level}`;
+
+                if (isHighScore) {
+                    game.elements.finalScore.innerHTML = `<span style="color: #FFD700; font-size: 1.3em;">🎉 NEW HIGH SCORE! 🎉</span><br>Final Score: ${game.score}`;
+                }
+
+                bgMusic.pause();
+                saveScore(game.playerName, game.score, game.level);
+                loadScoreboard();
+            }
+        }
+
+        function declareWinner(winner, loser) {
+            // Stop both games
+            winner.gameRunning = false;
+            loser.gameRunning = false;
+
+            // Visual effects
+            winner.canvas.classList.add(winner.playerIndex === 0 ? 'player1-win' : 'player2-win');
+            loser.canvas.classList.add('defeated');
+
+            // Massive celebration
+            for (let i = 0; i < 150; i++) {
+                const angle = (Math.PI * 2 * i) / 150;
+                const speed = 3 + Math.random() * 6;
+                const colors = ['#FFD700', '#FFA500', '#FF69B4', '#00FFFF', '#FF1493', '#7FFF00'];
+                winner.particles.push({
+                    x: winner.canvas.width / 2,
+                    y: winner.canvas.height / 2,
+                    dx: Math.cos(angle) * speed,
+                    dy: Math.sin(angle) * speed,
+                    life: 80,
+                    maxLife: 80,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: 5 + Math.random() * 8
+                });
+            }
+
+            // Play victory fanfare
+            playVictoryFanfare();
+
+            // Show winner modal
+            document.getElementById('winnerName').textContent = winner.playerName;
+            document.getElementById('loserName').textContent = loser.playerName;
+            document.getElementById('winnerModal').style.display = 'flex';
+
+            bgMusic.pause();
+
+            // Save scores
+            saveScore(winner.playerName, winner.score, winner.level);
+            saveScore(loser.playerName, loser.score, loser.level);
+            loadScoreboard();
+        }
+
+        // Sound functions
+        function playEatSound() {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 600;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playButterflySound() {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 800;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.15);
+        }
+
+        function playOuchSound() {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 200;
+            osc.type = 'sawtooth';
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.3);
+        }
+
+        function playLevelUpSound() {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 523;
+            osc.type = 'square';
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            osc.start(audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(784, audioContext.currentTime + 0.2);
+            osc.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playVictoryFanfare() {
+            const notes = [523, 659, 784, 1047, 1319, 1568]; // C, E, G, C, E, G
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(audioContext.currentTime);
+                    osc.stop(audioContext.currentTime + 0.4);
+                }, i * 120);
+            });
+        }
+
+        // Particle system
+        function createParticles(game, x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count;
+                const speed = 2 + Math.random() * 3;
+                game.particles.push({
+                    x, y,
+                    dx: Math.cos(angle) * speed,
+                    dy: Math.sin(angle) * speed,
+                    life: 30,
+                    maxLife: 30,
+                    color,
+                    size: 3 + Math.random() * 3
+                });
+            }
+        }
+
+        function updateParticles(game) {
+            game.particles = game.particles.filter(p => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+                p.dy += 0.2;
+                return p.life > 0;
+            });
+        }
+
+        function drawParticles(game) {
+            game.particles.forEach(p => {
+                game.ctx.save();
+                game.ctx.globalAlpha = p.life / p.maxLife;
+                game.ctx.fillStyle = p.color;
+                game.ctx.beginPath();
+                game.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                game.ctx.fill();
+                game.ctx.restore();
+            });
+        }
+
+        function updateCombo(game) {
+            if (game.comboTimer > 0) {
+                game.comboTimer--;
+            } else if (game.combo > 0) {
+                game.combo = 0;
+            }
+        }
+
+        function drawCombo(game) {
+            if (game.combo > 1) {
+                game.ctx.save();
+                game.ctx.font = 'bold 32px Arial';
+                game.ctx.fillStyle = '#FFD700';
+                game.ctx.strokeStyle = '#000';
+                game.ctx.lineWidth = 3;
+                game.ctx.textAlign = 'center';
+                const text = `${game.combo}x COMBO!`;
+                game.ctx.strokeText(text, game.canvas.width / 2, 50);
+                game.ctx.fillText(text, game.canvas.width / 2, 50);
+                game.ctx.restore();
+            }
+        }
+
+        // Draw functions
+        function drawTongue(game) {
+            const frog = game.frog;
+            if (frog.tongueActive && frog.tongueTarget) {
+                game.ctx.save();
+                game.ctx.strokeStyle = '#ff69b4';
+                game.ctx.lineWidth = 4;
+                game.ctx.lineCap = 'round';
+
+                const dx = frog.tongueTarget.x - frog.x;
+                const dy = frog.tongueTarget.y - frog.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const maxExtension = Math.min(frog.tongueExtension, distance);
+
+                const tongueX = frog.x + (dx / distance) * maxExtension;
+                const tongueY = frog.y + (dy / distance) * maxExtension;
+
+                game.ctx.beginPath();
+                game.ctx.moveTo(frog.x, frog.y + 5);
+                game.ctx.lineTo(tongueX, tongueY);
+                game.ctx.stroke();
+
+                game.ctx.fillStyle = '#ff1493';
+                game.ctx.beginPath();
+                game.ctx.arc(tongueX, tongueY, 5, 0, Math.PI * 2);
+                game.ctx.fill();
+
+                game.ctx.restore();
+            }
+        }
+
+        function drawFrog(game) {
+            const frog = game.frog;
+            game.ctx.save();
+
+            // Santa hat
+            game.ctx.fillStyle = '#ff0000';
+            game.ctx.beginPath();
+            game.ctx.moveTo(frog.x - 20, frog.y - 20);
+            game.ctx.lineTo(frog.x, frog.y - 45);
+            game.ctx.lineTo(frog.x + 20, frog.y - 20);
+            game.ctx.closePath();
+            game.ctx.fill();
+
+            game.ctx.fillStyle = 'white';
+            game.ctx.fillRect(frog.x - 22, frog.y - 22, 44, 6);
+
+            game.ctx.beginPath();
+            game.ctx.arc(frog.x, frog.y - 45, 6, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            // Body
+            game.ctx.fillStyle = '#2ecc71';
+            game.ctx.beginPath();
+            game.ctx.ellipse(frog.x, frog.y, frog.size, frog.size * 0.8, 0, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            if (frog.hurt) {
+                game.ctx.strokeStyle = 'black';
+                game.ctx.lineWidth = 3;
+
+                game.ctx.beginPath();
+                game.ctx.moveTo(frog.x - 15, frog.y - 15);
+                game.ctx.lineTo(frog.x - 5, frog.y - 5);
+                game.ctx.moveTo(frog.x - 5, frog.y - 15);
+                game.ctx.lineTo(frog.x - 15, frog.y - 5);
+                game.ctx.stroke();
+
+                game.ctx.beginPath();
+                game.ctx.moveTo(frog.x + 5, frog.y - 15);
+                game.ctx.lineTo(frog.x + 15, frog.y - 5);
+                game.ctx.moveTo(frog.x + 15, frog.y - 15);
+                game.ctx.lineTo(frog.x + 5, frog.y - 5);
+                game.ctx.stroke();
+            } else {
+                game.ctx.fillStyle = 'white';
+                game.ctx.beginPath();
+                game.ctx.arc(frog.x - 10, frog.y - 10, 8, 0, Math.PI * 2);
+                game.ctx.arc(frog.x + 10, frog.y - 10, 8, 0, Math.PI * 2);
+                game.ctx.fill();
+
+                game.ctx.fillStyle = 'black';
+                game.ctx.beginPath();
+                game.ctx.arc(frog.x - 10, frog.y - 10, 4, 0, Math.PI * 2);
+                game.ctx.arc(frog.x + 10, frog.y - 10, 4, 0, Math.PI * 2);
+                game.ctx.fill();
+            }
+
+            game.ctx.strokeStyle = '#27ae60';
+            game.ctx.lineWidth = 2;
+            game.ctx.beginPath();
+            game.ctx.arc(frog.x, frog.y + 5, 12, 0, Math.PI);
+            game.ctx.stroke();
+
+            game.ctx.restore();
+        }
+
+        function drawFly(game, fly) {
+            game.ctx.save();
+
+            game.ctx.fillStyle = '#2c3e50';
+            game.ctx.beginPath();
+            game.ctx.ellipse(fly.x, fly.y, 6, 9, 0, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            game.ctx.fillStyle = 'rgba(200, 200, 255, 0.6)';
+            game.ctx.beginPath();
+            game.ctx.ellipse(fly.x - 8, fly.y - 5, 8, 12, -Math.PI / 4, 0, Math.PI * 2);
+            game.ctx.ellipse(fly.x + 8, fly.y - 5, 8, 12, Math.PI / 4, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            if (Math.floor(Date.now() / 100) % 2 === 0) {
+                game.ctx.globalAlpha = 0.3;
+                game.ctx.beginPath();
+                game.ctx.ellipse(fly.x - 10, fly.y - 8, 10, 14, -Math.PI / 3, 0, Math.PI * 2);
+                game.ctx.ellipse(fly.x + 10, fly.y - 8, 10, 14, Math.PI / 3, 0, Math.PI * 2);
+                game.ctx.fill();
+            }
+
+            game.ctx.restore();
+        }
+
+        function drawWasp(game, wasp) {
+            game.ctx.save();
+
+            game.ctx.fillStyle = '#000';
+            game.ctx.beginPath();
+            game.ctx.ellipse(wasp.x, wasp.y, 9, 12.6, 0, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            game.ctx.fillStyle = '#FFD700';
+            game.ctx.beginPath();
+            game.ctx.arc(wasp.x, wasp.y - 5, 7.2, 0, Math.PI * 2);
+            game.ctx.fill();
+            game.ctx.beginPath();
+            game.ctx.arc(wasp.x, wasp.y + 3, 6.3, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            game.ctx.fillStyle = 'rgba(200, 200, 255, 0.5)';
+            game.ctx.beginPath();
+            game.ctx.ellipse(wasp.x - 10, wasp.y - 5, 10, 15, -Math.PI / 4, 0, Math.PI * 2);
+            game.ctx.ellipse(wasp.x + 10, wasp.y - 5, 10, 15, Math.PI / 4, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            game.ctx.strokeStyle = '#8B4513';
+            game.ctx.lineWidth = 2;
+            game.ctx.beginPath();
+            game.ctx.moveTo(wasp.x, wasp.y + 10.8);
+            game.ctx.lineTo(wasp.x, wasp.y + 16.2);
+            game.ctx.stroke();
+
+            game.ctx.restore();
+        }
+
+        function drawButterfly(game, butterfly) {
+            game.ctx.save();
+
+            const time = Date.now() * 0.01;
+            const wingFlap = Math.sin(time + butterfly.phase) * 0.2;
+            const wingRotation = wingFlap * 0.3;
+
+            // Shadow
+            game.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            game.ctx.beginPath();
+            game.ctx.ellipse(butterfly.x, butterfly.y + 12, 8, 3, 0, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            const leftX = butterfly.x - 5 - wingFlap * 6;
+            const rightX = butterfly.x + 5 + wingFlap * 6;
+
+            // Draw all wings with gradients (scaled to fly size)
+            [
+                {x: leftX, y: butterfly.y - 4, rot: -Math.PI / 6 + wingRotation, w: 8, h: 12},
+                {x: leftX, y: butterfly.y + 4, rot: -Math.PI / 6 + wingRotation * 0.7, w: 6, h: 9},
+                {x: rightX, y: butterfly.y - 4, rot: Math.PI / 6 - wingRotation, w: 8, h: 12},
+                {x: rightX, y: butterfly.y + 4, rot: Math.PI / 6 - wingRotation * 0.7, w: 6, h: 9}
+            ].forEach(wing => {
+                game.ctx.save();
+                game.ctx.translate(wing.x, wing.y);
+                game.ctx.rotate(wing.rot);
+                const grad = game.ctx.createRadialGradient(0, 0, 0, 0, 0, wing.h);
+                grad.addColorStop(0, 'rgba(150, 200, 255, 1)');
+                grad.addColorStop(0.6, butterfly.color);
+                grad.addColorStop(1, 'rgba(50, 100, 200, 0.8)');
+                game.ctx.fillStyle = grad;
+                game.ctx.beginPath();
+                game.ctx.ellipse(0, 0, wing.w, wing.h, 0, 0, Math.PI * 2);
+                game.ctx.fill();
+                game.ctx.strokeStyle = 'rgba(30, 60, 120, 0.8)';
+                game.ctx.lineWidth = 1;
+                game.ctx.stroke();
+
+                // Patterns
+                game.ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                game.ctx.beginPath();
+                game.ctx.arc(0, -2, 2, 0, Math.PI * 2);
+                game.ctx.fill();
+                game.ctx.restore();
+            });
+
+            // Body
+            const bodyGrad = game.ctx.createLinearGradient(butterfly.x, butterfly.y - 6, butterfly.x, butterfly.y + 6);
+            bodyGrad.addColorStop(0, '#2c1810');
+            bodyGrad.addColorStop(0.5, '#5c3820');
+            bodyGrad.addColorStop(1, '#2c1810');
+            game.ctx.fillStyle = bodyGrad;
+            game.ctx.beginPath();
+            game.ctx.ellipse(butterfly.x, butterfly.y, 2, 6, 0, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            // Head
+            game.ctx.fillStyle = '#2c1810';
+            game.ctx.beginPath();
+            game.ctx.arc(butterfly.x, butterfly.y - 6, 2.5, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            // Antennae
+            game.ctx.strokeStyle = '#2c1810';
+            game.ctx.lineWidth = 1;
+            game.ctx.beginPath();
+            game.ctx.moveTo(butterfly.x, butterfly.y - 6);
+            game.ctx.quadraticCurveTo(butterfly.x - 3, butterfly.y - 10, butterfly.x - 3.5, butterfly.y - 9);
+            game.ctx.moveTo(butterfly.x, butterfly.y - 6);
+            game.ctx.quadraticCurveTo(butterfly.x + 3, butterfly.y - 10, butterfly.x + 3.5, butterfly.y - 9);
+            game.ctx.stroke();
+
+            game.ctx.fillStyle = '#2c1810';
+            game.ctx.beginPath();
+            game.ctx.arc(butterfly.x - 3.5, butterfly.y - 9, 1, 0, Math.PI * 2);
+            game.ctx.arc(butterfly.x + 3.5, butterfly.y - 9, 1, 0, Math.PI * 2);
+            game.ctx.fill();
+
+            game.ctx.restore();
+        }
+
+        // High score functions
+        function checkHighScore(currentScore) {
+            const scores = JSON.parse(localStorage.getItem('frogScores') || '[]');
+            if (scores.length === 0) return true;
+            return currentScore > scores[0].score;
+        }
+
+        function celebrateHighScore(game) {
+            for (let i = 0; i < 100; i++) {
+                const angle = (Math.PI * 2 * i) / 100;
+                const speed = 3 + Math.random() * 5;
+                const colors = ['#FFD700', '#FFA500', '#FF69B4', '#00FFFF', '#FF1493', '#7FFF00'];
+                game.particles.push({
+                    x: game.canvas.width / 2,
+                    y: game.canvas.height / 2,
+                    dx: Math.cos(angle) * speed,
+                    dy: Math.sin(angle) * speed,
+                    life: 60 + Math.random() * 40,
+                    maxLife: 60 + Math.random() * 40,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: 4 + Math.random() * 6
+                });
+            }
+
+            playVictoryFanfare();
+
+            game.elements.levelBanner.innerHTML = '🎉🎊 NEW HIGH SCORE! 🎊🎉';
+            game.elements.levelBanner.style.display = 'block';
+            game.elements.levelBanner.style.fontSize = '42px';
+            game.elements.levelBanner.style.animation = 'pulse 0.5s infinite';
+
+            setTimeout(() => {
+                game.elements.levelBanner.style.display = 'none';
+                game.elements.levelBanner.style.fontSize = '48px';
+                game.elements.levelBanner.style.animation = '';
+            }, 3000);
+        }
+
+        function saveScore(name, score, level) {
+            let scores = JSON.parse(localStorage.getItem('frogScores') || '[]');
+            scores.push({name, score, level, date: new Date().toISOString()});
+            scores.sort((a, b) => b.score - a.score);
+            scores = scores.slice(0, 10);
+            localStorage.setItem('frogScores', JSON.stringify(scores));
+        }
+
+        function loadScoreboard() {
+            const scores = JSON.parse(localStorage.getItem('frogScores') || '[]');
+            const scoreList = document.getElementById('scoreList');
+
+            if (scores.length === 0) {
+                scoreList.innerHTML = '<div class="score-entry">No scores yet!</div>';
+                return;
+            }
+
+            scoreList.innerHTML = scores.map((s, i) => `
+                <div class="score-entry">
+                    <span>${i + 1}. ${s.name}</span>
+                    <span>Level ${s.level} - ${s.score} pts</span>
+                </div>
+            `).join('');
+        }
+
+        loadScoreboard();
+    </script>
+</body>
+</html>
